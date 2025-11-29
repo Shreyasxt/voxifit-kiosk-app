@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOXIFIT Kiosk</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        /* High-contrast and large elements for Kiosk environment */
+        .kiosk-btn {
+            font-size: 1.5rem; /* Large text */
+            padding: 1.5rem 3rem; /* Large touch target */
+            transition: all 0.2s;
+        }
+        /* Custom background gradient matching a sleek, fitness theme */
+        .kiosk-bg {
+            background: linear-gradient(135deg, #1f2937 0%, #0f172a 100%);
+        }
+    </style>
+</head>
+<body class="kiosk-bg min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Kiosk Container -->
+    <div id="app-container" class="w-full max-w-4xl bg-gray-800 rounded-2xl shadow-2xl p-8 md:p-12 text-white">
+        
+        <h1 class="text-4xl md:text-5xl font-extrabold text-center mb-10 text-emerald-400">
+            <span class="text-white">VOXI</span>FIT
+        </h1>
+
+        <!-- User Identification Screen -->
+        <div id="screen-identification" class="text-center">
+            <p class="text-xl mb-12 text-gray-300">Welcome to VOXIFIT. Please sign in with your Google Account to start your personalized workout.</p>
+
+            <!-- Current User ID Display (Required for Multi-User Apps) -->
+            <div class="bg-gray-700 p-4 rounded-xl mb-12">
+                <p class="text-sm font-light text-gray-400">Kiosk Session Status:</p>
+                <p id="current-user-id" class="text-md font-mono break-all text-orange-400">PENDING LOGIN</p>
+            </div>
+            
+            <!-- Google Sign-In Button -->
+            <div class="flex flex-col space-y-4">
+                <button onclick="handleGoogleLogin()" 
+                        class="kiosk-btn bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg flex items-center justify-center space-x-4 mx-auto w-full max-w-sm">
+                    <!-- Google Logo SVG -->
+                    <svg class="w-7 h-7" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="#FFC107" d="M43.611 20.083H42V20H24V28H36.144C35.068 31.94 31.398 34.667 24 34.667C17.712 34.667 12.555 29.88 12.555 24C12.555 18.12 17.712 13.333 24 13.333C27.567 13.333 30.704 14.75 33.083 16.92L38.251 11.75C34.782 8.442 29.743 6.667 24 6.667C14.545 6.667 6.667 14.545 6.667 24C6.667 33.455 14.545 41.333 24 41.333C33.455 41.333 41.333 33.455 41.333 24C41.333 22.584 41.139 21.286 40.817 20H43.611V20.083Z"></path>
+                        <path fill="#FF3D00" d="M6.667 24C6.667 26.696 7.377 29.28 8.667 31.5L14.475 27.275C13.883 25.86 13.555 24.5 13.555 24C13.555 22.584 13.883 21.286 14.475 19.897L8.667 15.672C7.377 17.901 6.667 20.443 6.667 24Z"></path>
+                        <path fill="#4CAF50" d="M24 41.333C30.402 41.333 36.14 38.077 39.78 33.007L33.083 16.92C30.704 14.75 27.567 13.333 24 13.333C17.712 13.333 12.555 18.12 12.555 24C12.555 25.86 12.883 27.275 13.475 28.711L18.643 33.879C20.669 36.195 24 37.333 24 37.333C24 37.333 27.043 36.195 29.78 33.007C33.42 38.077 39.158 41.333 24 41.333Z"></path>
+                        <path fill="#1976D2" d="M43.611 20.083L40.817 20H24V28H36.144C35.068 31.94 31.398 34.667 24 34.667C17.712 34.667 12.555 29.88 12.555 24C12.555 18.12 17.712 13.333 24 13.333C27.567 13.333 30.704 14.75 33.083 16.92L38.251 11.75C34.782 8.442 29.743 6.667 24 6.667C14.545 6.667 6.667 14.545 6.667 24C6.667 33.455 14.545 41.333 24 41.333C33.455 41.333 41.333 33.455 41.333 24C41.333 22.584 41.139 21.286 40.817 20H43.611V20.083Z"></path>
+                    </svg>
+                    <span>Sign in with Google</span>
+                </button>
+            </div>
+            <!-- Removed the ID input and Guest button -->
+        </div>
+
+        <!-- Loading/Status Screen -->
+        <div id="screen-loading" class="hidden text-center">
+            <svg class="animate-spin h-10 w-10 text-emerald-400 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p id="loading-message" class="text-xl text-gray-300">Initializing Kiosk connection...</p>
+            <p id="error-message" class="text-red-400 mt-4 hidden"></p>
+        </div>
+
+        <!-- Workout Dashboard (Placeholder for Phase 2) -->
+        <div id="screen-dashboard" class="hidden">
+            <h2 class="text-3xl font-bold mb-6 text-emerald-400">Your VOXIFIT Dashboard</h2>
+            <p class="text-lg text-gray-300">
+                Authentication successful! Welcome, 
+                <span id="dashboard-user-id" class="font-bold text-orange-400"></span>.
+            </p>
+            <p class="text-lg text-gray-300 mt-2">
+                Your Firebase User ID: 
+                <span id="dashboard-uid" class="font-mono text-sm break-all text-gray-400"></span>.
+            </p>
+            <p class="text-lg text-gray-300 mt-6">We will build the personalized workout generator and logger here next!</p>
+            <button onclick="signOut()" class="kiosk-btn mt-6 bg-red-600 hover:bg-red-500 text-white rounded-xl">Sign Out / Reset Kiosk</button>
+        </div>
+
+    </div>
+
+    <!-- Firebase SDKs and Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithCustomToken, 
+            onAuthStateChanged, 
+            signOut as firebaseSignOut, 
+            GoogleAuthProvider, 
+            signInWithPopup 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Firebase variables
+        let app, db, auth;
+        let userId = 'unknown';
+        let isAuthReady = false; // Flag to ensure Firestore operations wait for Auth
+
+        // --- Kiosk Configuration Variables ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // Firestore path helpers
+        const getPublicCollectionPath = (collectionName) => `/artifacts/${appId}/public/data/${collectionName}`;
+        // We will store user profiles in a public collection so gym staff can manage them.
+        const getUserProfileDocRef = (targetId) => doc(db, getPublicCollectionPath('user_profiles'), targetId);
+
+
+        // --- UI Helper Functions ---
+        function switchScreen(screenId) {
+            document.querySelectorAll('[id^="screen-"]').forEach(el => {
+                el.classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function setLoading(message, error = false) {
+            document.getElementById('loading-message').textContent = message;
+            const errorEl = document.getElementById('error-message');
+            if (error) {
+                errorEl.textContent = error;
+                errorEl.classList.remove('hidden');
+            } else {
+                errorEl.classList.add('hidden');
+            }
+            switchScreen('screen-loading');
+        }
+
+        // --- Core Application Logic ---
+
+        async function initFirebase() {
+            setLogLevel('debug'); // Enable Firebase logging for debugging
+            setLoading('Connecting to VOXIFIT Cloud Service...');
+            
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // 1. Initial Authentication (Canvas Token)
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    console.warn("No initial auth token provided. Waiting for user to sign in with Google.");
+                }
+
+                // 2. Set up Auth State Listener
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        isAuthReady = true;
+                        
+                        // Check if the user signed in with Google (displayName is reliable here)
+                        const displayName = user.displayName || user.email || "VOXIFIT User";
+                        
+                        document.getElementById('current-user-id').textContent = `SIGNED IN: ${displayName}`;
+
+                        // Transition to the dashboard
+                        enterDashboard(userId, displayName);
+
+                    } else {
+                        // User is signed out. Go to the login screen.
+                        userId = 'unknown'; 
+                        document.getElementById('current-user-id').textContent = 'SIGNED OUT / PENDING LOGIN';
+                        isAuthReady = true; // Auth service is ready, just waiting for user interaction
+                        switchScreen('screen-identification');
+                    }
+                    console.log(`Firebase Auth State Changed. Current User ID: ${userId}`);
+                });
+
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                setLoading('Initialization Failed!', `Error: ${error.message}. Check console for details.`);
+            }
+        }
+
+        /**
+         * Handles the Google Sign-In process using a popup.
+         */
+        window.handleGoogleLogin = async function() {
+            if (!isAuthReady) {
+                setLoading('Kiosk is still loading services. Please wait...');
+                return;
+            }
+
+            setLoading(`Starting Google Sign-In...`);
+            
+            try {
+                const provider = new GoogleAuthProvider();
+                // Forces selection of an account for a Kiosk environment, ensuring the correct user signs in
+                provider.setCustomParameters({
+                    prompt: 'select_account' 
+                });
+                
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                
+                // Save/Update the user profile in the public collection for gym management
+                const profileData = {
+                    displayName: user.displayName,
+                    email: user.email,
+                    lastLogin: new Date().toISOString()
+                };
+                
+                const userDocRef = getUserProfileDocRef(user.uid);
+                await setDoc(userDocRef, profileData, { merge: true });
+                
+                // The onAuthStateChanged listener will handle the final screen transition.
+                setLoading(`Welcome, ${user.displayName || 'User'}! Loading dashboard...`);
+
+
+            } catch (error) {
+                // Handle Errors (e.g., popup closed, network issues)
+                let errorMessage = `Login Failed: ${error.message}`;
+                if (error.message.includes('popup-closed-by-user')) {
+                    errorMessage = 'Login cancelled. Please click "Sign in with Google" again.';
+                }
+                    
+                console.error("Google login failed:", error);
+                setLoading('Login Failed', errorMessage);
+                // Go back to the login screen after a few seconds
+                setTimeout(() => switchScreen('screen-identification'), 3000); 
+            }
+        }
+        
+        /**
+         * Transitions to the main dashboard screen.
+         */
+        function enterDashboard(activeUserId, displayName) {
+            document.getElementById('dashboard-user-id').textContent = displayName;
+            document.getElementById('dashboard-uid').textContent = activeUserId;
+            switchScreen('screen-dashboard');
+        }
+
+        /**
+         * Clears the current session and reloads the kiosk.
+         */
+        window.signOut = async function() {
+            setLoading('Resetting Kiosk Session...');
+            try {
+                if (auth.currentUser) {
+                    await firebaseSignOut(auth); 
+                }
+                // Reloading the page will trigger the init process and show the login screen
+                window.location.reload(); 
+            } catch (error) {
+                console.error("Error signing out:", error);
+                setLoading('Reset Error', `Failed to reset session. Error: ${error.message}`);
+            }
+        }
+
+        // Initialize the application when the window loads
+        window.onload = initFirebase;
+    </script>
+</body>
+</html>
